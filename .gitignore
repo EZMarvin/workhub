@@ -1,0 +1,16 @@
+.tools/
+.workhub/
+.venv/
+.cache/
+.pnpm-store/
+node_modules/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+*.sqlite*
+.env*
+frontend/dist/
+frontend/openapi.json
+test-results/
+playwright-report/

@@ -1,0 +1,16 @@
+{"type": "thread.started", "thread_id": "<redacted>"}
+{"type": "item.completed", "item": {"id": "<redacted>", "type": "error", "message": "<redacted>"}}
+{"type": "item.completed", "item": {"id": "<redacted>", "type": "error", "message": "<redacted>"}}
+{"type": "item.completed", "item": {"id": "<redacted>", "type": "error", "message": "<redacted>"}}
+{"type": "item.completed", "item": {"id": "<redacted>", "type": "error", "message": "<redacted>"}}
+{"type": "item.completed", "item": {"id": "<redacted>", "type": "error", "message": "<redacted>"}}
+{"type": "item.completed", "item": {"id": "<redacted>", "type": "error", "message": "<redacted>"}}
+{"type": "turn.started"}
+{"type": "item.completed", "item": {"id": "<redacted>", "type": "error", "message": "Skill descriptions were shortened to fit <redacted>"}}
+{"type": "error", "message": "401 Unauthorized: Invalid session <redacted>"}
+{"type": "error", "message": "401 Unauthorized: Invalid session <redacted>"}
+{"type": "error", "message": "401 Unauthorized: Invalid session <redacted>"}
+{"type": "error", "message": "401 Unauthorized: Invalid session <redacted>"}
+{"type": "error", "message": "401 Unauthorized: Invalid session <redacted>"}
+{"type": "error", "message": "401 Unauthorized: Invalid session <redacted>"}
+{"type": "turn.failed", "error": {"message": "401 Unauthorized: Invalid session <redacted>"}}

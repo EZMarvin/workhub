@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 122" fill="none">
+  <defs>
+    <linearGradient id="sheet" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f3f1ff"/></linearGradient>
+    <linearGradient id="check" x2=".6" y2="1"><stop stop-color="#9489ff"/><stop offset="1" stop-color="#5e54e0"/></linearGradient>
+  </defs>
+  <ellipse cx="85" cy="105" rx="52" ry="5.5" fill="#8781d7" opacity=".12"/>
+  <circle cx="84" cy="60" r="53" fill="#a6a2ff" opacity=".11"/>
+  <rect x="43" y="22" width="63" height="78" rx="10" transform="rotate(-13 74 61)" fill="#dcd9ff" stroke="#bdb7fa"/>
+  <g transform="rotate(8 88 60)">
+    <rect x="55" y="17" width="65" height="82" rx="10" fill="url(#sheet)" stroke="#b6b1ee" stroke-width="1.5"/>
+    <rect x="74" y="13" width="27" height="11" rx="5" fill="#aca5f8"/>
+    <path stroke="#d2cff5" stroke-linecap="round" stroke-width="4" d="M81 41h25M81 56h25M81 71h13"/>
+    <path d="m66 41 3 3 5-6m-8 18 3 3 5-6" stroke="#8379ee" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="67" y="68" width="6" height="6" rx="1" stroke="#b2adeb" stroke-width="1.5"/>
+  </g>
+  <circle cx="114" cy="85" r="19" fill="url(#check)" stroke="#f7f6ff" stroke-width="3"/>
+  <path d="m106 85 5 5 11-11" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path fill="#9f97ff" d="M26 34q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8m111-21q0 10 10 10-10 0-10 10 0-10-10-10 10 0 10-10"/>
+  <circle cx="24" cy="78" r="3" fill="#f0b277"/><circle cx="144" cy="65" r="2.5" fill="#bbb4ff"/>
+</svg>
