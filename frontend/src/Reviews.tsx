@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, CircleStop, Cpu, FileCode2, GitPullRequest, LockKeyhole, RefreshCw, ShieldCheck } from 'lucide-react'
 import type { components } from './generated/api'
-import { api } from './tasks'
+import { api, launch } from './tasks'
 import './reviews.css'
 
 type Schema = components['schemas']
@@ -12,7 +12,6 @@ export type Workspace = Schema['Workspace']
 const active = (item: Review) => ['Running','Queued','Cancelling'].includes(item.state)
 const github = (target: Request) => `https://github.com/${target.repository}/pull/${target.number}`
 const clock = (at: string) => new Date(at).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})
-const launch = (path: string) => `WORKHUB_CODEX_BIN='${path.replaceAll("'", "'\\''")}' make start`
 
 function sameRevision(left: Request, right: Request) {
   return left.account === right.account && github(left) === github(right) && left.head === right.head && left.base === right.base
@@ -100,7 +99,7 @@ export function Reviews({workspace, selected, select, update, refreshTasks, edit
       <div className="accountBar">
         <GitPullRequest/>
         <div><h3>Review requests</h3>
-          <p>{account ? `@${account} · Up to 30 recent requests` : demo ? 'Offline examples only. No GitHub or model calls.' : 'Check the account signed in to GitHub CLI on this Mac.'}</p></div>
+          <p>{account ? `@${account} · Up to 30 recent requests` : demo ? 'Offline examples only. No GitHub or model calls.' : 'Check the account signed in to GitHub CLI on this computer.'}</p></div>
         <div className="accountButtons">
           {account && <button className="outline" onClick={() => {setAccount('');setInbox(undefined);setError('')}} disabled={busy}>Reset</button>}
           <button className="primary" disabled={busy} onClick={account ? loadInbox : connect}>

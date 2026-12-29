@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from .integrations import Changes, Discussion, Patch, ReviewError, changed_lines, stop_process
 
 BUNDLED = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
+WINDOWS = sys.platform == "win32"
 NOTICES = ("Skill descriptions were shortened to fit ", "Codex could not update marketplace `")
 SAMPLE = Changes(
     patches=[
@@ -124,19 +126,40 @@ def selected() -> str:
 
 
 def installed() -> list[str]:
+    # Windows starts programs by extension. npm also leaves an extensionless shell script there.
+    extensions = os.getenv("PATHEXT", ".COM;.EXE;.BAT;.CMD").split(";")
+    names = [f"codex{suffix}" for suffix in extensions if suffix] if WINDOWS else ["codex"]
     folders = [folder for folder in os.getenv("PATH", "").split(os.pathsep) if folder]
-    paths = [str(Path(folder) / "codex") for folder in folders] + [BUNDLED]
+    paths = [str(Path(folder) / name) for folder in folders for name in names] + [BUNDLED]
     return list(
         dict.fromkeys(path for path in paths if Path(path).is_file() and os.access(path, os.X_OK))
     )
 
 
+# Windows programs need the system and profile locations to load DLLs, open sockets and find
+# the signed-in user. None of these hold credentials.
+WINDOWS_ENVIRONMENT = (
+    "SYSTEMROOT",
+    "SYSTEMDRIVE",
+    "WINDIR",
+    "COMSPEC",
+    "PATHEXT",
+    "TEMP",
+    "TMP",
+    "USERPROFILE",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "PROGRAMDATA",
+)
+
+
 def environment() -> dict[str, str]:
-    return {
-        key: os.environ[key]
-        for key in ("HOME", "PATH", "TMPDIR", "LANG", "CODEX_HOME")
-        if key in os.environ
-    }
+    keys = ("HOME", "PATH", "TMPDIR", "LANG", "CODEX_HOME") + (
+        WINDOWS_ENVIRONMENT if WINDOWS else ()
+    )
+    return {key: os.environ[key] for key in keys if key in os.environ}
 
 
 async def version(path: str) -> str:
@@ -213,9 +236,10 @@ class Codex:
     async def review(
         self, changes: Changes, context: str, progress: Callable[[str], None]
     ) -> Draft:
-        with TemporaryDirectory(prefix="workhub-codex-") as directory:
+        # Windows cannot delete a folder a stopped process is still releasing.
+        with TemporaryDirectory(prefix="workhub-codex-", ignore_cleanup_errors=True) as directory:
             schema = Path(directory) / "draft.json"
-            schema.write_text(json.dumps(Draft.model_json_schema()))
+            schema.write_text(json.dumps(Draft.model_json_schema()), encoding="utf-8")
             try:
                 process = await asyncio.create_subprocess_exec(
                     *command(selected(), schema),

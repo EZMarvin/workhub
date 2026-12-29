@@ -4,12 +4,14 @@ A personal, local-first workstation with task management and an opt-in GitHub re
 
 ## Run locally
 
-Use Python 3.13, Node.js with npm, and Make. From the project root:
+Use Python 3.13 and Node.js with npm. From the project root:
 
 ```sh
 make setup
 make dev
 ```
+
+On Windows, or anywhere without Make, run `python make.py setup` and `python make.py dev`. Every `make <target>` in these guides has the same `python make.py <target>` form. See [Windows](docs/development/setup.md#windows) for the differences and what is still unverified.
 
 Open <http://127.0.0.1:8747>. Press `C` to create a task, `Cmd+K` or `Ctrl+K` to search across views, and `?` for shortcuts. Select a task to edit its details or inspect history. Project names are created by assigning them to tasks. The check circle completes or reopens a task.
 

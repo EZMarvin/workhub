@@ -7,6 +7,7 @@
 - Reviews include the PR description and up to 30 recent visible conversation comments as bounded, untrusted context. The timeline shows what was included.
 - Added a recorder and replay tests for sanitized Codex CLI event streams.
 - `make setup` installs the pinned `pnpm` in `.tools/`. Other targets explain when setup is missing.
+- Prepared for native Windows: a `make.py` task runner replaces the POSIX-only Makefile recipes (`make <target>` still works), LF checkouts, Windows Codex discovery through `PATHEXT`, the system environment the CLI needs, process-tree termination, PowerShell launch commands and `Ctrl` shortcut labels. Not yet run on Windows; see [setup](docs/development/setup.md#windows).
 
 ## 0.2.0 — M1 · Private review verification
 

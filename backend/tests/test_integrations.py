@@ -32,6 +32,7 @@ from workhub.reviewer import (
     Finding,
     SessionRejected,
     command,
+    environment,
     installed,
     prompt,
     selected,
@@ -329,7 +330,7 @@ def test_recording_keeps_shape_and_drops_private_text() -> None:
 
 @pytest.mark.parametrize("path", sorted(FIXTURES.glob("*.jsonl")), ids=lambda path: path.stem)
 def test_recorded_codex_streams_replay(path: Path) -> None:
-    events = [json.loads(line) for line in path.read_text().splitlines()]
+    events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     expected = path.stem.rsplit("-", 1)[1]
     if expected == "draft":
         read_events(events, []).validate_evidence(SAMPLE.patches)
@@ -345,6 +346,10 @@ def test_startup_diagnostic_alone_is_not_a_draft() -> None:
 
 def fake_cli(folder: Path, output: str = "codex-cli 0.180.0-alpha.5") -> Path:
     folder.mkdir(exist_ok=True)
+    if sys.platform == "win32":
+        path = folder / "codex.CMD"
+        path.write_text(f"@echo {output}\n")
+        return path
     path = folder / "codex"
     path.write_text(f"#!/bin/sh\necho '{output}'\n")
     path.chmod(0o755)
@@ -359,8 +364,9 @@ def test_cli_selection_is_explicit(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     found = fake_cli(tmp_path / "bin")
     monkeypatch.setenv("PATH", str(found.parent))
     assert selected() == str(found)
-    monkeypatch.setenv("WORKHUB_CODEX_BIN", "/opt/Workhub Tools/codex")
-    assert selected() == "/opt/Workhub Tools/codex"
+    explicit = str(tmp_path / "Workhub Tools" / "codex")
+    monkeypatch.setenv("WORKHUB_CODEX_BIN", explicit)
+    assert selected() == explicit
     monkeypatch.setenv("WORKHUB_CODEX_BIN", "./codex")
     with pytest.raises(ReviewError, match="absolute path"):
         selected()
@@ -382,6 +388,24 @@ def test_cli_candidates_report_versions(tmp_path: Path, monkeypatch: pytest.Monk
     monkeypatch.setenv("WORKHUB_CODEX_BIN", str(broken))
     with pytest.raises(ReviewError, match="version"):
         asyncio.run(Codex().describe())
+
+
+def test_windows_cli_discovery_and_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("codex", "codex.CMD", "codex.TXT"):
+        (tmp_path / name).write_text("fixture")
+        (tmp_path / name).chmod(0o755)
+    monkeypatch.setattr(reviewer, "WINDOWS", True)
+    monkeypatch.setattr(reviewer, "BUNDLED", str(tmp_path / "missing"))
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setenv("PATHEXT", ".EXE;.CMD;")
+    monkeypatch.setenv("SYSTEMROOT", "fixture-root")
+    monkeypatch.setenv("GH_TOKEN", "synthetic-only-token")
+    assert installed() == [str(tmp_path / "codex.CMD")]
+    assert environment()["SYSTEMROOT"] == "fixture-root" and "GH_TOKEN" not in environment()
+    monkeypatch.setattr(reviewer, "WINDOWS", False)
+    assert "SYSTEMROOT" not in environment()
 
 
 def test_marketplace_notice_cannot_hide_failure() -> None:

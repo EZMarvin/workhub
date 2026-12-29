@@ -1,0 +1,2 @@
+# Check out LF everywhere so generated files and fixtures compare equal on Windows.
+* text=auto eol=lf

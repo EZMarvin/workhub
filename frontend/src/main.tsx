@@ -10,13 +10,13 @@ import '@fontsource-variable/inter/index.css'
 import { Editor, type Editing } from './Editor'
 import { Reviews, type Review, type Workspace } from './Reviews'
 import {
-  api, asFields, compare, failure, inView, isOpen, localDate, matches, priorities,
+  api, asFields, compare, failure, inView, isOpen, localDate, matches, modifier, priorities,
   projectColor, sorts, views, type Task, type Sort, type View,
 } from './tasks'
 import './style.css'
 
 const icons = [ListChecks, CalendarCheck, CalendarRange, CircleCheck, CircleX]
-const shortcuts = [['C','Create task'],['⌘ K','Search tasks'],['⌘ Enter','Save task'],['Esc','Close panel'],['?','Show shortcuts']]
+const shortcuts = [['C','Create task'],[`${modifier} K`,'Search tasks'],[`${modifier} Enter`,'Save task'],['Esc','Close panel'],['?','Show shortcuts']]
 
 function SidebarLogo() {
   return <div className="brand"><img src="/mark.svg" alt=""/>Workhub</div>
@@ -228,7 +228,7 @@ function App() {
         <button className="icon" title="Toggle sidebar" aria-label="Toggle sidebar" aria-expanded={sidebar} onClick={() => setSidebar(!sidebar)}><PanelLeft/></button>
         {workspace.demo && <span className="demoBadge">Demo</span>}
         <span className="crumb"><span>Workspace</span><ChevronRight/>{currentProject && <Folder/>}<span className="ellipsis">{heading}</span></span>
-        <div className="search"><Search/><input ref={search} type="search" placeholder="Search tasks" aria-label="Search tasks" value={query} onChange={event => setQuery(event.target.value)}/><kbd>⌘ K</kbd></div>
+        <div className="search"><Search/><input ref={search} type="search" placeholder="Search tasks" aria-label="Search tasks" value={query} onChange={event => setQuery(event.target.value)}/><kbd>{modifier} K</kbd></div>
         <button aria-label="Toggle theme" className="icon" title="Toggle theme" onClick={() => {localStorage.setItem('theme', dark ? 'light' : 'dark');setDark(!dark)}}>{dark ? <Sun/> : <Moon/>}</button>
       </div>
       <div className="content">

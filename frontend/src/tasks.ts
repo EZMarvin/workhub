@@ -11,6 +11,13 @@ export const views = ['My tasks', 'Today', 'Upcoming', 'Completed', 'Cancelled']
 export type View = typeof views[number]
 export const sorts = ['Newest', 'Due date', 'Priority', 'Last updated'] as const
 export type Sort = typeof sorts[number]
+// The browser and the service share one machine, so the browser's platform is the service's.
+const agent = typeof navigator === 'undefined' ? '' : navigator.userAgent
+export const windows = agent.includes('Windows')
+export const modifier = /Mac|iPhone|iPad/.test(agent) ? '⌘' : 'Ctrl'
+export const launch = (path: string, powershell = windows) => powershell
+  ? `$env:WORKHUB_CODEX_BIN='${path.replaceAll("'", "''")}'; python make.py start`
+  : `WORKHUB_CODEX_BIN='${path.replaceAll("'", "'\\''")}' make start`
 
 export function localDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`

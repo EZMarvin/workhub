@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asFields, compare, inView, localDate, matches, type Task } from './tasks'
+import { asFields, compare, inView, launch, localDate, matches, type Task } from './tasks'
 
 const task: Task = {
   id: 'one', title: '支付迁移', project: 'Payments', description: 'Review PAY-124',
@@ -32,5 +32,11 @@ describe('personal task workspace', () => {
   it('does not send server-owned fields in updates', () => {
     expect(asFields(task)).not.toHaveProperty('version')
     expect(asFields(task)).not.toHaveProperty('history')
+  })
+
+  it('quotes the Codex launch command for each shell', () => {
+    expect(launch("/opt/it's/codex", false)).toBe("WORKHUB_CODEX_BIN='/opt/it'\\''s/codex' make start")
+    expect(launch("C:\\Tools\\it's\\codex.cmd", true))
+      .toBe("$env:WORKHUB_CODEX_BIN='C:\\Tools\\it''s\\codex.cmd'; python make.py start")
   })
 })

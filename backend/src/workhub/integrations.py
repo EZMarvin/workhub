@@ -1,6 +1,7 @@
 import asyncio
 import os
 import re
+import sys
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from typing import Literal, Protocol
@@ -125,9 +126,28 @@ class Connections:
         return result
 
 
+async def stop_tree(pid: int) -> None:
+    # npm installs CLIs on Windows as .cmd shims: cmd.exe -> node -> the real program.
+    # Ending only cmd.exe would leave the model call running and its pipes open.
+    with suppress(OSError):
+        killer = await asyncio.create_subprocess_exec(
+            "taskkill",
+            "/PID",
+            str(pid),
+            "/T",
+            "/F",
+            stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        await killer.wait()
+
+
 async def stop_process(process: asyncio.subprocess.Process) -> None:
     if process.returncode is not None:
         return
+    if sys.platform == "win32":
+        await stop_tree(process.pid)
     with suppress(ProcessLookupError):
         process.terminate()
     try:

@@ -1,6 +1,6 @@
 # Verification
 
-Run `make check`. On macOS the browser tests use installed Google Chrome when available. Otherwise run `frontend/node_modules/.bin/playwright install chromium` first. Playwright reserves `127.0.0.1:18747`, uses a temporary SQLite database and never reuses a running service. No account or paid API is needed.
+Run `make check`, or `python make.py check` without Make. On macOS and Windows the browser tests use installed Google Chrome when available. Otherwise run `frontend/node_modules/.bin/playwright install chromium` first. Playwright reserves `127.0.0.1:18747`, uses a temporary SQLite database and never reuses a running service. No account or paid API is needed.
 
 For a narrower check use `make check-contract`, `make lint`, `make typecheck`, `make test`, or `make e2e`. The contract check compares current OpenAPI output against the committed TypeScript definitions without rewriting them.
 
@@ -12,7 +12,7 @@ The suite replays sanitized Codex CLI event streams from `backend/tests/fixtures
 cd backend && PYTHONPATH=src .venv/bin/python tests/record_codex.py --send-synthetic-sample
 ```
 
-Set `WORKHUB_CODEX_BIN` to record a specific build. Only event and item types, numbers, known notice prefixes, the rejected-session marker and the answer to the synthetic sample are kept; other text is replaced with `<redacted>`. Review the file before committing it.
+On Windows the interpreter is `.venv\Scripts\python.exe` and `PYTHONPATH` is set with `$env:PYTHONPATH='src'`. Set `WORKHUB_CODEX_BIN` to record a specific build. Only event and item types, numbers, known notice prefixes, the rejected-session marker and the answer to the synthetic sample are kept; other text is replaced with `<redacted>`. Review the file before committing it.
 
 ## M1 acceptance
 
